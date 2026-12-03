@@ -59,7 +59,12 @@ def _build_driver(profile: DeviceProfile) -> webdriver.Chrome:
     options.add_experimental_option("useAutomationExtension", False)
     options.add_argument("--disable-blink-features=AutomationControlled")
 
-    service = Service()  # relies on chromedriver being on PATH (Replit provides it)
+    import os, shutil
+    chrome_bin = os.environ.get("CHROME_BIN") or shutil.which("chromium") or shutil.which("google-chrome")
+    if chrome_bin:
+        options.binary_location = chrome_bin
+    driver_path = shutil.which("chromedriver")
+    service = Service(driver_path) if driver_path else Service()
     driver = webdriver.Chrome(service=service, options=options)
     driver.implicitly_wait(config.IMPLICIT_WAIT)
     driver.set_page_load_timeout(config.PAGE_LOAD_TIMEOUT)
